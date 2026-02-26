@@ -1,0 +1,14 @@
+{
+  "name": "da-boi-browser-uv",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Da Boi Browser with Ultraviolet Proxy",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@titaniumnetwork-dev/ultraviolet": "^3.2.7",
+    "express": "^4.18.2",
+    "@tomphttp/bare-server-node": "^2.0.3"
+  }
+}

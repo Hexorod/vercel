@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Da Boi Browser - UV</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: white;
+            font-size: 36px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+        
+        .search-container {
+            max-width: 700px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            background: #4CAF50;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .apps-container {
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+        }
+        
+        .app-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .app-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .app-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .app-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        #loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        #loading.show {
+            display: flex;
+        }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎮 Da Boi Browser</h1>
+        <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search or enter URL...">
+            <button class="search-button" id="searchBtn">Go</button>
+        </div>
+    </div>
+    
+    <div class="apps-container">
+        <div class="apps-grid">
+            <div class="app-card" data-url="https://www.tiktok.com">
+                <div class="app-icon">📱</div>
+                <div class="app-name">TikTok</div>
+            </div>
+            <div class="app-card" data-url="https://www.youtube.com">
+                <div class="app-icon">📺</div>
+                <div class="app-name">YouTube</div>
+            </div>
+            <div class="app-card" data-url="https://www.instagram.com">
+                <div class="app-icon">📷</div>
+                <div class="app-name">Instagram</div>
+            </div>
+            <div class="app-card" data-url="https://www.discord.com">
+                <div class="app-icon">💬</div>
+                <div class="app-name">Discord</div>
+            </div>
+            <div class="app-card" data-url="https://www.twitter.com">
+                <div class="app-icon">🐦</div>
+                <div class="app-name">Twitter</div>
+            </div>
+            <div class="app-card" data-url="https://www.reddit.com">
+                <div class="app-icon">🤖</div>
+                <div class="app-name">Reddit</div>
+            </div>
+            <div class="app-card" data-url="https://www.spotify.com">
+                <div class="app-icon">🎵</div>
+                <div class="app-name">Spotify</div>
+            </div>
+            <div class="app-card" data-url="https://www.netflix.com">
+                <div class="app-icon">🎬</div>
+                <div class="app-name">Netflix</div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="loading">
+        <div class="loader"></div>
+    </div>
+    
+    <script src="/uv/uv.bundle.js"></script>
+    <script src="/uv/uv.config.js"></script>
+    <script>
+        // Register UV service worker
+        async function registerSW() {
+            if ('serviceWorker' in navigator) {
+                try {
+                    await navigator.serviceWorker.register('/sw.js', {
+                        scope: '/service/'
+                    });
+                    console.log('Service Worker registered');
+                } catch (err) {
+                    console.error('Service Worker registration failed:', err);
+                }
+            }
+        }
+        
+        // Encode URL for UV
+        function encodeURL(url) {
+            return '/service/' + __uv$config.encodeUrl(url);
+        }
+        
+        // Navigate to URL
+        function navigate(url) {
+            // Check if it's a URL or search query
+            let finalUrl;
+            if (url.startsWith('http://') || url.startsWith('https://')) {
+                finalUrl = url;
+            } else if (url.includes('.') && !url.includes(' ')) {
+                finalUrl = 'https://' + url;
+            } else {
+                // Search with DuckDuckGo
+                finalUrl = 'https://duckduckgo.com/?q=' + encodeURIComponent(url);
+            }
+            
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            
+            // Navigate
+            window.location.href = encodeURL(finalUrl);
+        }
+        
+        // Search button
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const input = document.getElementById('searchInput').value.trim();
+            if (input) navigate(input);
+        });
+        
+        // Enter key
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const input = document.getElementById('searchInput').value.trim();
+                if (input) navigate(input);
+            }
+        });
+        
+        // App cards
+        document.querySelectorAll('.app-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const url = card.dataset.url;
+                navigate(url);
+            });
+        });
+        
+        // Register service worker on load
+        registerSW();
+    </script>
+</body>
+</html>
